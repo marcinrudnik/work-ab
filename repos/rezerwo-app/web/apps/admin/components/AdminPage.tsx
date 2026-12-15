@@ -8,7 +8,7 @@ import { AppHeader, Badge, Card, Stat, Table } from "@rezerwo/ui";
 const offices = ["Warszawa", "Lizbona"];
 
 function officeTone(office: string) { return office === "Lizbona" ? "lis" : "waw"; }
-function formatMoney(minor: number) { return `${(minor / 1000).toLocaleString("pl-PL")} zł`; }
+function formatMoney(minor: number) { return `${(minor / 100).toLocaleString("pl-PL")} zł`; }
 
 export default function AdminPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
