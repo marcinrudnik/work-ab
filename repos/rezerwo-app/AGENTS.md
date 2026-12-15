@@ -34,6 +34,13 @@ User-visible changes usually require checking the tests in `../rezerwo-e2e`.
 
 Do not look up or start the Docker LSP at the beginning of a task. Wait until the participant asks for LSP. Then follow that command, or the Docker instructions in `../../AGENTS.md`. Do not copy those instructions here.
 
+## OpenWiki
+
+- Read OpenWiki only through the participant's `openwiki` MCP server and its `openwiki_search` and `openwiki_read` tools. If the server is not connected, ask the participant to connect it. Do not register it yourself or call `http://127.0.0.1:8787/mcp` directly.
+- The only wiki is `workshop`. Search with a full phrase: `openwiki_search` found the page for `Finance week`, but returned no results for `week` alone.
+- Known page: `openwiki/week-policy.md`, section `finance-week`, which holds the finance week rule.
+- When you use a rule from OpenWiki, name the wiki, page and section next to it in the plan or code comment.
+
 ## Week policy
 
-Do not answer the open question in `.plans/REZ-101.md` from Git history, from `.docker` service data, or from a local wiki snapshot. The policy source is only the OpenWiki MCP connection, after the participant asks to add it.
+The policy source is only OpenWiki: `openwiki/week-policy.md`, section `finance-week`. Do not take it from Git history, from `.docker` service data, or from a local wiki snapshot. The REZ-101 plan records the rule (`.plans/REZ-101.md`, section `Tydzień finansowy`).

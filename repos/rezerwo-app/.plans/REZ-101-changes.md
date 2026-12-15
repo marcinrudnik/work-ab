@@ -1,15 +1,7 @@
-# REZ-101: Lista zmian w plikach
+# REZ-101: Zatwierdzona lista zmian
 
-Ścieżki są podane względem katalogu głównego klonu warsztatowego.
+1. `RoomsController.cs`, metoda `List`. Pobierz strefę czasową biura razem z danymi sal. Oblicz granice raz dla każdego wybranego biura. Nie traktuj `FinanceWeek.LocalDay` jako `DateTime` w UTC. Metoda zwraca `DateOnly`. Nie używaj `FollowingMidnightUtc` jako końca tygodnia. Przelicz poniedziałek 06:00 i kolejny poniedziałek 06:00 na UTC osobno. Zgrupuj liczby potwierdzonych rezerwacji według sali. Przekaż czas UTC do SQLite w tym samym formacie co `BookingService`. Ustaw `weekly_booking_count` tylko w `Room` zwracanym przez `List`.
+2. `RoomModels.cs`. Dodaj licznik tylko do odpowiedzi z publicznej listy sal. Nie zmieniaj `RoomRequest`. Nie zmieniaj kształtu odpowiedzi `Availability`.
+3. `WeeklyRoomCountTests.cs`. Przetestuj kryteria akceptacji z planu. Sprawdź osobne UTC obu granic. Sprawdź, że nowego pola nie ma poza `GET /rooms`. Po starcie `ApiFactory` przygotuj rezerwacje przez `Db`. Użyj identyfikatorów sal z `SqliteExtensions`.
 
-## Zmień `repos/rezerwo-app/api/src/Rezerwo.Api/Rooms/RoomsController.cs`
-
-Wstrzyknij `TimeProvider` do `RoomsController`. Pobierz strefę czasową biura przez projekcję `RoomRow`. Wyznacz lokalny dzień przez `FinanceWeek.LocalDay(now, zone)` (`DateOnly`). Lokalne granice tygodnia, czyli poniedziałek 06:00 i +7 dni, wyznacz przez `FinanceWeek.Bounds(day, zone)`. Jeśli lokalne `now` jest wcześniejsze niż `start`, użyj `Bounds(day.AddDays(-7), zone)`. Każdą granicę przelicz na UTC osobno przez `TimeZoneInfo.ConvertTimeToUtc(local, zone)` i dopiero te wartości porównuj z `starts_at_utc`. Zaktualizuj istniejący typ odpowiedzi `Room` zwracany przez `List`.
-
-## Zmień `repos/rezerwo-app/api/src/Rezerwo.Api/Rooms/RoomModels.cs`
-
-Dodaj `weekly_booking_count` do `Room`. Nie zmieniaj typów używanych przez pozostałe trasy.
-
-## Dodaj `repos/rezerwo-app/api/tests/Rezerwo.Api.Tests/WeeklyRoomCountTests.cs`
-
-Użyj stałego zegara dla Warszawy i Lizbony. Sprawdź obie granice tygodnia (poniedziałek 06:00 czasu lokalnego włącznie, następny poniedziałek 06:00 wyłącznie), zegar ustawiony na poniedziałek przed 06:00, anulowane rezerwacje, liczniki zerowe i oba filtry sal.
+Nie zmieniaj innych plików. Nie zmieniaj innych zachowań API.
