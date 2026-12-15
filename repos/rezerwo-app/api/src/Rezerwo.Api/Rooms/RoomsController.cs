@@ -39,9 +39,13 @@ public class RoomsController(Db db, TimeProvider time) : ControllerBase
 
         var now = time.GetUtcNow();
         var counts = new Dictionary<int, int>();
-        foreach (var office in rows.GroupBy(r => r.r.time_zone))
+        // Bounds are computed once per selected office, in that office's time zone.
+        foreach (var office in rows.GroupBy(r => (r.r.office_id, r.r.time_zone)))
         {
-            var (start, end) = CurrentWeekUtc(now, TimeZoneInfo.FindSystemTimeZoneById(office.Key));
+            var (start, end) = CurrentWeekUtc(
+                now,
+                TimeZoneInfo.FindSystemTimeZoneById(office.Key.time_zone)
+            );
             var officeCounts = await c.QueryAsync<RoomCountRow>(
                 "SELECT room_id,COUNT(*) booking_count FROM bookings "
                     + "WHERE room_id IN @ids AND status='confirmed' "
@@ -76,8 +80,11 @@ public class RoomsController(Db db, TimeProvider time) : ControllerBase
         TimeZoneInfo zone
     )
     {
+        // LocalDay returns the office's local date (DateOnly), not a UTC instant.
+        // Bounds returns local (Kind Unspecified) Monday 06:00 and the next Monday 06:00.
         var day = FinanceWeek.LocalDay(now, zone);
         var (start, end) = FinanceWeek.Bounds(day, zone);
+        // Before Monday 06:00 local time the previous finance week is still current.
         if (TimeZoneInfo.ConvertTime(now, zone).DateTime < start)
             (start, end) = FinanceWeek.Bounds(day.AddDays(-7), zone);
         // Convert each bound separately: a DST change inside the week shifts the UTC offset.
